@@ -1,10 +1,4 @@
 
-
-// DEL 1: ACTIONS-OBJEKTET – allt sidan kan GÖRA
-
-// Namnen måste vara exakt samma som i data-js-action.
-// De har bindestreck, därför står de inom citattecken.
-// element = knappen eller fältet som användaren använde.
 const actions = {
 
   // data-js-action="toggle-menu" (menyknappen på alla sidor)
