@@ -1,19 +1,7 @@
-// js/script.js – JavaScript-lagret (beteendet)
-// JS hittar sina element ENDAST via data-js-* och data-*, aldrig via CSS-klasser eller id.
-// Då kan CSS-utvecklaren byta namn på klasser utan att JavaScript slutar fungera.
-//
-// Strukturen följer kursens upplägg:
-//   DEL 1: actions-objektet – en funktion för varje data-js-action i HTML.
-//   DEL 2: lyssnare på hela dokumentet – läser data-js-action och kör rätt funktion.
-//
-// Krokarna i HTML:
-//   1. ACTION  data-js-action = VAD ska hända?          (namnet på funktionen i actions)
-//   2. DATA    data-*         = MED VILKEN information? (läses med element.dataset)
-//   3. TARGET  data-js-target = VAR ska resultatet visas?
 
-// =====================================================
+
 // DEL 1: ACTIONS-OBJEKTET – allt sidan kan GÖRA
-// =====================================================
+
 // Namnen måste vara exakt samma som i data-js-action.
 // De har bindestreck, därför står de inom citattecken.
 // element = knappen eller fältet som användaren använde.
@@ -37,7 +25,6 @@ const actions = {
     filterList(button, 'skill-list');
   },
 
-  // data-js-action="filter-projects" (filterknapparna på projekt.html)
   'filter-projects'(button) {
     filterList(button, 'project-list');
   },
@@ -70,16 +57,11 @@ const actions = {
 };
 
 // Hjälpfunktion som både filter-skills och filter-projects använder.
-// Bara namnet på TARGET skiljer sig mellan sidorna.
 function filterList(button, targetName) {
-  // 2. DATA: vilken kategori knappen står för, t.ex. "webb" eller "alla"
   const category = button.dataset.category;
-
-  // 3. TARGET: tabellen eller listan som ska filtreras
   const target = document.querySelector('[data-js-target="' + targetName + '"]');
   const items = target.querySelectorAll('[data-category]');
 
-  // Visa bara raderna/projekten med samma data-category som knappen
   for (let i = 0; i < items.length; i++) {
     items[i].hidden = category !== 'alla' && items[i].dataset.category !== category;
   }
@@ -91,11 +73,6 @@ function filterList(button, targetName) {
   }
 }
 
-// =====================================================
-// DEL 2: LYSSNARE PÅ HELA DOKUMENTET
-// =====================================================
-// I stället för en lyssnare på varje knapp lyssnar vi på hela sidan.
-// Klick "bubblar" uppåt, så alla klick når document.
 // En ny knapp behöver bara ny HTML och en ny funktion i actions – lyssnaren ändras inte.
 document.addEventListener('click', (event) => {
   // closest() letar uppåt från det man klickade på efter ett data-js-action
@@ -114,7 +91,6 @@ document.addEventListener('click', (event) => {
 });
 
 // Textfältet ska reagera när man skriver, inte när man klickar.
-// Därför lyssnar vi även på "input" – samma princip: läs ACTION och kör rätt funktion.
 document.addEventListener('input', (event) => {
   const element = event.target.closest('[data-js-action]');
   if (!element) return;
