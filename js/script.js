@@ -1,93 +1,126 @@
-// scripts.js - JavaScript-lagret (beteendet)
-// JS hittar sina elementet ENDAST via data-js-* krokar, aldrig via CSS-klasserna.
-// Då kan CSS-utvecklaren byta namn på klasser utan att java scrips slutar fungera.
+// js/script.js – JavaScript-lagret (beteendet)
+// JS hittar sina element ENDAST via data-js-* och data-*, aldrig via CSS-klasser eller id.
+// Då kan CSS-utvecklaren byta namn på klasser utan att JavaScript slutar fungera.
+//
+// Strukturen följer kursens upplägg:
+//   DEL 1: actions-objektet – en funktion för varje data-js-action i HTML.
+//   DEL 2: lyssnare på hela dokumentet – läser data-js-action och kör rätt funktion.
+//
+// Krokarna i HTML:
+//   1. ACTION  data-js-action = VAD ska hända?          (namnet på funktionen i actions)
+//   2. DATA    data-*         = MED VILKEN information? (läses med element.dataset)
+//   3. TARGET  data-js-target = VAR ska resultatet visas?
 
-// 1.Visa och dölj meny (finns på alla sidor)
-const menuButton = document.querySelector('[data-js-action="toggle-menu"]');
-const menu = document.querySelector('[data-js-target="menu"]');
+// =====================================================
+// DEL 1: ACTIONS-OBJEKTET – allt sidan kan GÖRA
+// =====================================================
+// Namnen måste vara exakt samma som i data-js-action.
+// De har bindestreck, därför står de inom citattecken.
+// element = knappen eller fältet som användaren använde.
+const actions = {
 
-// Kontrollerar att både knappen och meny finns på sidan så att koden inte kraschar på sidor som inte har meny.
-if (menuButton && menu) {
-  menuButton.addEventListener("click", function () {
-    // Läser av aria-expanded för att se om meny är öppen just nu
-    if (menuButton.getAttribute("aria-expanded") === "true") {
-      menuButton.setAttribute("aria-expanded", "false");
-      // HTML-attributet hidden döljer elemntet för både skärm och skärmläsare.
-      menu.hidden = true;
-    } else {
-      menuButton.setAttribute("aria-expanded", "true");
-      menu.hidden = false;
-    }
-  });
-}
+  // data-js-action="toggle-menu" (menyknappen på alla sidor)
+  'toggle-menu'(button) {
+    // 3. TARGET: menyn som ska visas eller döljas
+    const menu = document.querySelector('[data-js-target="menu"]');
 
-// 2 och 3. Filtera kompetenser och projekt.
-// Samma funtion används på båda sidorna bara namnen på krokarna skiljer sig åt. Därför skickar vi in namnen som argument till funktionen.
-function setupFilter(actionName, targetName) {
-    // querySelectorAll hämtar alla filterknappar som en lista. querySelector hämtar bara ett element, i det här fallet den container som innehåller alla rader/projekt.
-  const buttons = document.querySelectorAll('[data-js-action="' + actionName + '"]');
-  const target = document.querySelector('[data-js-target="' + targetName + '"]');
-  
-  // Avbtyter funtionen om kroken inte finns på den här sidan.
-  if (!target) {
-    return; // Kroken finns inte på den här sidan.
-  }
+    // aria-expanded berättar för skärmläsaren om menyn är öppen
+    const isOpen = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!isOpen));
 
-  //Hämtar bara de rader/projekt som ligger inuti rätt target och har data-catecory
-  const items = target.querySelectorAll("[data-category]");
+    // hidden döljer menyn för både skärm och skärmläsare
+    menu.hidden = isOpen;
+  },
 
-  for (let i = 0; i < buttons.length; i++) {
-    buttons[i].addEventListener("click", function () {
-        //dataset.catecory läser av värdet av värdet i HTML-attributet data-category
-      const category = buttons[i].dataset.category;
+  // data-js-action="filter-skills" (filterknapparna på kompetenser.html)
+  'filter-skills'(button) {
+    filterList(button, 'skill-list');
+  },
 
-      // Visa eller dölj varje rad/projekt.
-      for (let j = 0; j < items.length; j++) {
-        if (category === "alla" || items[j].dataset.category === category) {
-          items[j].hidden = false;
-        } else {
-          items[j].hidden = true;
-        }
-      }
+  // data-js-action="filter-projects" (filterknapparna på projekt.html)
+  'filter-projects'(button) {
+    filterList(button, 'project-list');
+  },
 
-            // Markera vilken knapp som är vald.(viktigt för skärmläsare via aria-pressed och för att visa användaren vilken knapp som är vald)
-      for (let k = 0; k < buttons.length; k++) {
-        buttons[k].setAttribute("aria-pressed", "false");
-      }
-      buttons[i].setAttribute("aria-pressed", "true");
-    });
-  }
-}
+  // data-js-action="copy-email" (knappen på kontakt.html)
+  'copy-email'(button) {
+    // 2. DATA: adressen ligger i data-email på knappen
+    const email = button.dataset.email;
 
-//Kör samma återanvändbara funktion för både komptenssidan och projektsidan 
-setupFilter("filter-skills", "skill-list");
-setupFilter("filter-projects", "project-list");
+    // 3. TARGET: där kvittot ska visas
+    const message = document.querySelector('[data-js-target="copy-message"]');
 
-
-// 4. Kopiera e-postadressen (kontaktsidan)
-const copyButton = document.querySelector('[data-js-action="copy-email"]');
-const copyMessage = document.querySelector('[data-js-target="copy-message"]');
-
-if (copyButton && copyMessage) {
-  copyButton.addEventListener("click", function () {
-    const email = copyButton.dataset.email;
-    //Webbläsaren inbyggda API som kopierar texten till användaren urklipp
+    // Webbläsarens inbyggda funktion som kopierar texten till urklipp
     navigator.clipboard.writeText(email);
-    // text Content skriver ut bekräftelsen säkert som ren text i target-elementet.
-    copyMessage.textContent = "E-postadressen " + email + " är kopierad.";
-  });
+
+    // textContent skriver ut texten säkert. aria-live gör att skärmläsaren läser upp den.
+    message.textContent = 'E-postadressen ' + email + ' är kopierad.';
+  },
+
+  // data-js-action="count-characters" (meddelandefältet på kontakt.html)
+  'count-characters'(field) {
+    // 2. DATA: data-max-length blir maxLength i dataset (camelCase)
+    const max = field.dataset.maxLength;
+
+    // 3. TARGET: där antalet tecken visas
+    const counter = document.querySelector('[data-js-target="character-count"]');
+
+    counter.textContent = field.value.length + ' av ' + max + ' tecken.';
+  }
+};
+
+// Hjälpfunktion som både filter-skills och filter-projects använder.
+// Bara namnet på TARGET skiljer sig mellan sidorna.
+function filterList(button, targetName) {
+  // 2. DATA: vilken kategori knappen står för, t.ex. "webb" eller "alla"
+  const category = button.dataset.category;
+
+  // 3. TARGET: tabellen eller listan som ska filtreras
+  const target = document.querySelector('[data-js-target="' + targetName + '"]');
+  const items = target.querySelectorAll('[data-category]');
+
+  // Visa bara raderna/projekten med samma data-category som knappen
+  for (let i = 0; i < items.length; i++) {
+    items[i].hidden = category !== 'alla' && items[i].dataset.category !== category;
+  }
+
+  // aria-pressed visar för skärmläsaren vilken knapp som är vald
+  const buttons = document.querySelectorAll('[data-js-action="' + button.dataset.jsAction + '"]');
+  for (let i = 0; i < buttons.length; i++) {
+    buttons[i].setAttribute('aria-pressed', String(buttons[i] === button));
+  }
 }
 
+// =====================================================
+// DEL 2: LYSSNARE PÅ HELA DOKUMENTET
+// =====================================================
+// I stället för en lyssnare på varje knapp lyssnar vi på hela sidan.
+// Klick "bubblar" uppåt, så alla klick når document.
+// En ny knapp behöver bara ny HTML och en ny funktion i actions – lyssnaren ändras inte.
+document.addEventListener('click', (event) => {
+  // closest() letar uppåt från det man klickade på efter ett data-js-action
+  const element = event.target.closest('[data-js-action]');
 
-// 5. Räkna tecken i meddelandet (kontaktsidan)
-const messageField = document.querySelector('[data-js-action="count-characters"]');
-const characterCount = document.querySelector('[data-js-target="character-count"]');
+  // Klickade man på något annat, eller ett fält som inte ska reagera på klick? Då slutar vi här.
+  if (!element || element.tagName === 'TEXTAREA') return;
 
-if (messageField && characterCount) {
-    // Händelsen "input" körs varje gång användaren skriver in eller tar bort ett tecken i textfältet.
-  messageField.addEventListener("input", function () {
-    // HTML-attributet data-max-length skrivs om till camelCase (maxLength) i databaset
-    const max = messageField.dataset.maxLength;
-    characterCount.textContent = messageField.value.length + " av " + max + " tecken.";
-  });
-}
+  // 1. ACTION: data-js-action → dataset.jsAction, t.ex. "copy-email"
+  const actionName = element.dataset.jsAction;
+
+  // Kör funktionen och skicka med elementet, t.ex. actions['copy-email'](element)
+  if (actions[actionName]) {
+    actions[actionName](element);
+  }
+});
+
+// Textfältet ska reagera när man skriver, inte när man klickar.
+// Därför lyssnar vi även på "input" – samma princip: läs ACTION och kör rätt funktion.
+document.addEventListener('input', (event) => {
+  const element = event.target.closest('[data-js-action]');
+  if (!element) return;
+
+  const actionName = element.dataset.jsAction;
+  if (actions[actionName]) {
+    actions[actionName](element);
+  }
+});
