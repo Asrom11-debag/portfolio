@@ -65,7 +65,11 @@
 .projects__title {}
 .projects__filter {}
 .projects__filter-button {}
-.projects__list {}
+.projects__list {
+  display : grid;
+grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+gap : 1rem;
+}
 .project-card {}
 .project-card--school {}
 .project-card--own {}
