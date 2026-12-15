@@ -222,6 +222,10 @@ body {
   text-decoration: none;
   font-weight: 600;
 }
+.main-nav__link:hover,
+.main-nav__link:focus-visible {
+  color: var(--color-accent);
+}
 .main-nav__link--active {
   border-bottom: 3px solid var(--color-primary);
 }
