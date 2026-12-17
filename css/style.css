@@ -295,7 +295,7 @@ h1 {
 }
 
 h2 {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   margin-top: 2rem;
 }
 
@@ -450,9 +450,13 @@ h3 {
 
 /* Större skärmar: surfplatta och dator */
 @media (min-width: 768px) {
+  h2 {
+    font-size: 1.75rem;
+  }
+
   h1 {
     font-size: 2.5rem;
-    /* samma som vi hade iannan */
+    /* samma som vi hade innan */
   }
 
   .site-header,
@@ -460,6 +464,5 @@ h3 {
   .site-footer {
     padding: 24px 32px;
     /* mer luft: 24 px upptill och nedtill, 32 px på sidorna */
-
   }
 }
