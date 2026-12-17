@@ -78,12 +78,14 @@
 /* 6. Projekt (projekt.html). --school och --own skiljer skolprojekt från egna projekt */
 .projects {}
 .projects__title {}
-.projects__filter {}
+.projects__filter {
+  margin-bottom: 1rem;
+}
 .projects__filter-button {}
 .projects__list {
   display : grid;
-grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-gap : 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap : 1rem;
 }
 .project-card {}
 .project-card--school {}
@@ -166,21 +168,34 @@ gap : 1rem;
   min-height: 24px;
   line-height: 24px;
 }
-/* Hela sidans bakgrund */
+/* Hela sidans bakgrund och grundtypografi */
 body {
   background: var(--color-bg);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+/* Typografi: tydlig skillnad mellan rubriknivåerna */
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+h2 {
+  font-size: 1.75rem;
+  margin-top: 2rem;
+}
+h3 {
+  font-size: 1.25rem;
 }
 /* ===== DESIGN (frivilligt): bara klass-selektorer, så BEM-kontraktet håller ===== */
 
-/* Samma typsnitt, bredd och luft för sidhuvud, innehåll och sidfot */
+/* Samma bredd och luft för sidhuvud, innehåll och sidfot */
 .site-header,
 .page,
 .site-footer {
   max-width: 900px;
   margin: 0 auto;
-  padding: 16px 24px;
-  font-family: "Segoe UI", Arial, sans-serif;
-  line-height: 1.6;
+  padding: 16px;
   color: var(--color-text);
 }
 
@@ -251,6 +266,9 @@ body {
 }
 
 /* Tabeller med linjer */
+.skills__table-wrap {
+  overflow-x: auto;
+}
 .skills__table,
 .certificates__table {
   width: 100%;
@@ -270,7 +288,7 @@ body {
 .projects__filter-button,
 .contact__copy-button,
 .contact-form__button {
-  background: #1e3a8a;
+  background: var(--color-primary);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -299,6 +317,19 @@ body {
 
 /* Sidfot */
 .site-footer {
-  border-top: 3px solid #1e3a8a;
+  border-top: 3px solid var(--color-primary);
   margin-top: 32px;
+}
+
+/* Större skärmar: surfplatta och dator */
+@media (min-width: 768px) {
+  h1 {
+    font-size: 2.5rem;    /* samma som vi hade iannan */
+  }
+  .site-header,
+  .page,
+  .site-footer {
+    padding: 24px 32px;   /* mer luft: 24 px upptill och nedtill, 32 px på sidorna */
+
+  }
 }
